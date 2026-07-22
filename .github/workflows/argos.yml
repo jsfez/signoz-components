@@ -1,0 +1,58 @@
+name: Argos Visual Testing
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  # Argos authenticates with a short-lived OIDC token, so there is no secret to
+  # store for this workflow.
+  id-token: write
+
+jobs:
+  argos:
+    name: Run Argos
+    # `playwright install --with-deps` still asks for libasound2, which noble
+    # (24.04) renamed, so ubuntu-latest breaks the install step before any capture.
+    runs-on: ubuntu-22.04
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        with:
+          # Argos walks the commit history to resolve the baseline build.
+          fetch-depth: 0
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: 'pnpm'
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      # Argos and Playwright live in `argos/`, outside the pnpm workspace, so the
+      # root package.json and pnpm-lock.yaml are left untouched by this setup.
+      - name: Install Argos dependencies
+        run: npm install --prefix argos --no-package-lock --no-audit --no-fund
+
+      - name: Build packages
+        run: pnpm build
+
+      - name: Build Storybook
+        run: pnpm --filter docs build-storybook
+
+      - name: Install Playwright browser
+        run: argos/node_modules/.bin/playwright install chromium --with-deps
+
+      - name: Run Argos
+        run: argos/node_modules/.bin/playwright test --config argos/playwright.config.ts

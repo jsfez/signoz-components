@@ -1,0 +1,10 @@
+{
+	"name": "argos-visual-testing",
+	"private": true,
+	"type": "module",
+	"description": "Isolated dependencies for the Argos visual testing run, kept out of the pnpm workspace so the root package.json and pnpm-lock.yaml stay untouched.",
+	"dependencies": {
+		"@argos-ci/playwright": "7.3.6",
+		"@playwright/test": "1.61.1"
+	}
+}
