@@ -2,7 +2,7 @@
     display: var(--badge-display, inline-flex);
     align-items: var(--badge-align-items, center);
     justify-content: var(--badge-justify-content, center);
-    border-radius: var(--badge-border-radius, var(--radius-round, 9999px));
+    border-radius: var(--badge-border-radius, var(--radius, 0.25rem));
     border: var(--badge-border-width, 1px) solid var(--badge-border-color, transparent);
     padding: var(--badge-padding, var(--spacing-2, 0.25rem) var(--spacing-4, 0.5rem));
     font-size: var(--badge-font-size, var(--periscope-font-size-small, 11px));
